@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>阿里月度报告邮件自动化同步</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            background: #F5F7FA;
+            color: #323130;
+            overflow-x: hidden;
+        }
+        
+        /* 顶部标题栏 */
+        .header {
+            background: linear-gradient(135deg, #0078D4 0%, #004E8C 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .header .subtitle {
+            font-size: 12px;
+            color: #B3D9FF;
+            margin-top: 4px;
+        }
+        
+        .config-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .config-btn:hover {
+            background: white;
+            color: #0078D4;
+        }
+        
+        /* 主容器 */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 90px);
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        /* 左侧飞书下载区 */
+        .left-panel {
+            flex: 0 0 400px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0078D4;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #00BCF2;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #605E5C;
+        }
+        
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #E1DFDD;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #0078D4;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn-primary {
+            background: #FF6B35;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #E85A2A;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6C757D;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5A6268;
+        }
+        
+        /* 右侧邮件功能区 */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #0078D4;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: #00BCF2;
+            margin-right: 12px;
+            border-radius: 2px;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .file-input-wrapper input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #E1DFDD;
+            border-radius: 6px;
+            background: #F8F9FA;
+        }
+        
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+        
+        .btn-browse {
+            padding: 12px 24px;
+            background: #6C757D;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .btn-browse:hover {
+            background: #5A6268;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        
+        .btn-group .btn {
+            flex: 1;
+            margin-top: 0;
+        }
+        
+        .btn-success {
+            background: #107C10;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #0B5C0B;
+        }
+        
+        .btn-info {
+            background: #0078D4;
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background: #004E8C;
+        }
+        
+        /* 日志区域 */
+        .log-container {
+            flex: 1;
+            background: #1E1E1E;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+        }
+        
+        .log-entry {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+        
+        .log-time {
+            color: #9CDCFE;
+        }
+        
+        .log-success {
+            color: #4EC9B0;
+        }
+        
+        .log-error {
+            color: #F44747;
+        }
+        
+        .log-info {
+            color: #DCDCDC;
+        }
+        
+        /* 配置弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 500px;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 30px;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .modal-header h2 {
+            font-size: 20px;
+            color: #0078D4;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #605E5C;
+            line-height: 1;
+        }
+        
+        .close-btn:hover {
+            color: #323130;
+        }
+        
+        /* 状态栏 */
+        .status-bar {
+            background: #004E8C;
+            color: white;
+            padding: 8px 20px;
+            text-align: center;
+            font-size: 13px;
+        }
+        
+        /* 下载结果 */
+        .download-result {
+            margin-top: 16px;
+            padding: 12px;
+            background: #F8F9FA;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        
+        .download-result.success {
+            background: #D4EDDA;
+            color: #155724;
+        }
+        
+        .download-result.error {
+            background: #F8D7DA;
+            color: #721C24;
+        }
+        
+        .file-list {
+            margin-top: 8px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        
+        .file-item {
+            padding: 6px 0;
+            border-bottom: 1px solid #E1DFDD;
+        }
+        
+        .file-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部标题栏 -->
+    <div class="header">
+        <div>
+            <h1>阿里月度报告邮件自动化同步</h1>
+            <div class="subtitle">Alibaba Monthly Report Email Automation</div>
+        </div>
+        <button class="config-btn" onclick="openConfig()">⚙️ 配置</button>
+    </div>
+    
+    <!-- 主容器 -->
+    <div class="main-container">
+        <!-- 左侧：飞书下载区 -->
+        <div class="left-panel">
+            <div class="panel-title">📥 飞书附件下载</div>
+            
+            <div class="form-group">
+                <label>选择表格</label>
+                <select id="tableName">
+                    <option value="高功率TOP5报表">高功率TOP5报表</option>
+                    <option value="告警分析报告">告警分析报告</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>选择年份</label>
+                <select id="year">
+                    <option value="2026">2026年</option>
+                    <option value="2025">2025年</option>
+                    <option value="2024">2024年</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>选择月份</label>
+                <select id="month">
+                    <option value="1月">1月</option>
+                    <option value="2月">2月</option>
+                    <option value="3月" selected>3月</option>
+                    <option value="4月">4月</option>
+                    <option value="5月">5月</option>
+                    <option value="6月">6月</option>
+                    <option value="7月">7月</option>
+                    <option value="8月">8月</option>
+                    <option value="9月">9月</option>
+                    <option value="10月">10月</option>
+                    <option value="11月">11月</option>
+                    <option value="12月">12月</option>
+                </select>
+            </div>
+            
+            <button class="btn btn-primary" onclick="downloadFeishu()">
+                📥 下载飞书附件
+            </button>
+            
+            <button class="btn btn-secondary" onclick="openFolder()" style="margin-top: 10px;">
+                📁 打开下载目录
+            </button>
+            
+            <div id="downloadResult" class="download-result" style="display: none;"></div>
+        </div>
+        
+        <!-- 右侧：邮件功能区 -->
+        <div class="right-panel">
+            <!-- 文件选择 -->
+            <div class="card">
+                <div class="card-title">文件选择</div>
+                <div class="file-input-wrapper">
+                    <input type="text" id="filePath" placeholder="请选择Excel文件..." readonly>
+                    <input type="file" id="fileInput" accept=".xlsx,.xls" onchange="selectFile(this)">
+                    <button class="btn-browse" onclick="browseServerFile()">
+                        浏览...
+                    </button>
+                </div>
+                <div class="form-group" style="margin-top: 16px;">
+                    <label>邮件主题</label>
+                    <input type="text" id="subject" placeholder="机柜容量及列头柜容量超电风险【待选择文件后自动填充】">
+                </div>
+                <div class="form-group">
+                    <label>收件人邮箱（多个邮箱可用逗号或分号分隔）</label>
+                    <input type="text" id="recipient" placeholder="默认 ma.jinyu@vnet.com，可填写多个邮箱">
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="previewData()">📊 预览数据</button>
+                    <button class="btn btn-info" onclick="sendEmail()">📧 发送邮件</button>
+                </div>
+            </div>
+            
+            <!-- 执行日志 -->
+            <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+                <div class="card-title">执行日志</div>
+                <div class="log-container" id="logContainer">
+                    <div class="log-entry">
+                        <span class="log-time">[系统]</span>
+                        <span class="log-info"> 系统已就绪，等待操作...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 配置弹窗 -->
+    <div class="modal" id="configModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ 系统配置</h2>
+                <button class="close-btn" onclick="closeConfig()">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>QQ邮箱</label>
+                <input type="text" id="configEmail">
+            </div>
+            <div class="form-group">
+                <label>授权码</label>
+                <input type="password" id="configAuthCode" placeholder="********">
+            </div>
+            <div class="form-group">
+                <label>默认收件人</label>
+                <input type="text" id="configRecipient" placeholder="默认 ma.jinyu@vnet.com，可填写多个邮箱">
+            </div>
+            <div class="form-group">
+                <label>下载目录</label>
+                <input type="text" id="configDownloadFolder">
+            </div>
+            <div class="form-group">
+                <label>监听群 Chat ID</label>
+                <input type="text" id="configListenerChatIds" placeholder="oc_9961bb057de8bd715447559c5e63c4f2">
+            </div>
+            <div class="form-group">
+                <label>飞书 App ID</label>
+                <input type="text" id="configFeishuAppId">
+            </div>
+            <div class="form-group">
+                <label>飞书 App Secret</label>
+                <input type="password" id="configFeishuSecret" placeholder="********">
+            </div>
+            <div class="form-group">
+                <label>飞书 App Token</label>
+                <input type="password" id="configFeishuToken" placeholder="********">
+            </div>
+            <div class="form-group">
+                <label>飞书 Verification Token</label>
+                <input type="password" id="configFeishuVerificationToken" placeholder="********">
+            </div>
+            <div class="form-group">
+                <label>飞书 Encrypt Key</label>
+                <input type="password" id="configFeishuEncryptKey" placeholder="********">
+            </div>
+            <button class="btn btn-primary" onclick="saveConfig()" style="margin-top: 20px;">
+                💾 保存配置
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        let currentFilePath = '';
+        let logRefreshInterval = null;
+        let lastAutoSubject = '';
+        let renderedLogCount = 0;
+        let shownConfigWarning = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            populateYearOptions();
+            bindAutoSubjectEvents();
+            updateSubject(true);
+            loadConfig();
+            startLogRefresh();
+        });
+
+        function populateYearOptions() {
+            const yearSelect = document.getElementById('year');
+            const currentYear = new Date().getFullYear();
+            const selectedYear = yearSelect.value || String(currentYear);
+            yearSelect.innerHTML = '';
+
+            for (let year = currentYear + 1; year >= currentYear - 4; year--) {
+                const option = document.createElement('option');
+                option.value = String(year);
+                option.textContent = `${year}年`;
+                if (String(year) === selectedYear) {
+                    option.selected = true;
+                }
+                yearSelect.appendChild(option);
+            }
+        }
+
+        function bindAutoSubjectEvents() {
+            document.getElementById('year').addEventListener('change', () => updateSubject());
+            document.getElementById('month').addEventListener('change', () => updateSubject());
+        }
+
+        function populateTableOptions(tables = []) {
+            const tableSelect = document.getElementById('tableName');
+            const selected = tableSelect.value;
+            const data = tables.length ? tables : [
+                {name: '高功率TOP5报表'},
+                {name: '告警分析报告'}
+            ];
+
+            tableSelect.innerHTML = '';
+            data.forEach((table, index) => {
+                const option = document.createElement('option');
+                option.value = table.name;
+                option.textContent = table.name;
+                if (table.name === selected || (!selected && index === 0)) {
+                    option.selected = true;
+                }
+                tableSelect.appendChild(option);
+            });
+        }
+
+        function buildSubject() {
+            const year = document.getElementById('year').value;
+            const month = document.getElementById('month').value;
+            return `机柜容量及列头柜容量超电风险【${year}年${month}】`;
+        }
+
+        function updateSubject(force = false) {
+            const subjectInput = document.getElementById('subject');
+            const nextSubject = buildSubject();
+
+            if (force || !subjectInput.value || subjectInput.value === lastAutoSubject) {
+                subjectInput.value = nextSubject;
+            }
+            lastAutoSubject = nextSubject;
+        }
+
+        async function loadConfig() {
+            try {
+                const resp = await fetch('/api/config');
+                const config = await resp.json();
+
+                populateTableOptions(config.tables || []);
+                document.getElementById('configEmail').value = config.qq_email || '';
+                document.getElementById('configAuthCode').value = config.auth_code || '';
+                document.getElementById('configRecipient').value = config.recipient || '';
+                document.getElementById('configDownloadFolder').value = config.download_folder || '';
+                document.getElementById('configListenerChatIds').value = (config.listener_target_chat_ids || []).join(', ');
+                document.getElementById('configFeishuAppId').value = config.feishu_app_id || '';
+                document.getElementById('configFeishuSecret').value = config.feishu_app_secret || '';
+                document.getElementById('configFeishuToken').value = config.feishu_app_token || '';
+                document.getElementById('configFeishuVerificationToken').value = config.feishu_verification_token || '';
+                document.getElementById('configFeishuEncryptKey').value = config.feishu_encrypt_key || '';
+                document.getElementById('recipient').value = config.recipient || '';
+                updateSubject(true);
+
+                const missingFeishu = config.missing_feishu_config || [];
+                if (missingFeishu.length) {
+                    addLog(`请先在配置中填写: ${missingFeishu.join('、')}`, 'error');
+                    if (!shownConfigWarning) {
+                        shownConfigWarning = true;
+                        alert(`飞书下载未配置完整。\n请先在“配置”中填写：${missingFeishu.join('、')}`);
+                    }
+                }
+            } catch (e) {
+                addLog('加载配置失败: ' + e.message, 'error');
+            }
+        }
+
+        async function saveConfig() {
+            try {
+                const data = {
+                    qq_email: document.getElementById('configEmail').value,
+                    auth_code: document.getElementById('configAuthCode').value,
+                    recipient: document.getElementById('configRecipient').value,
+                    download_folder: document.getElementById('configDownloadFolder').value,
+                    listener_target_chat_ids: document.getElementById('configListenerChatIds').value,
+                    feishu_app_id: document.getElementById('configFeishuAppId').value,
+                    feishu_app_secret: document.getElementById('configFeishuSecret').value,
+                    feishu_app_token: document.getElementById('configFeishuToken').value,
+                    feishu_verification_token: document.getElementById('configFeishuVerificationToken').value,
+                    feishu_encrypt_key: document.getElementById('configFeishuEncryptKey').value
+                };
+
+                const resp = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                const result = await resp.json();
+                if (result.status === 'ok') {
+                    alert('✅ 配置保存成功！');
+                    closeConfig();
+                    document.getElementById('recipient').value = data.recipient;
+                } else {
+                    alert('❌ 保存失败: ' + result.message);
+                }
+            } catch (e) {
+                alert('❌ 保存失败: ' + e.message);
+            }
+        }
+
+        function openConfig() {
+            document.getElementById('configModal').classList.add('active');
+        }
+
+        function closeConfig() {
+            document.getElementById('configModal').classList.remove('active');
+        }
+
+        function applySelectedFile(filePath, displayName) {
+            currentFilePath = filePath;
+            document.getElementById('filePath').value = displayName;
+
+            const filename = displayName;
+            const yearMatch = filename.match(/(20\d{2})/);
+            if (yearMatch) {
+                const yearSelect = document.getElementById('year');
+                const yearValue = yearMatch[1];
+                if ([...yearSelect.options].some(option => option.value === yearValue)) {
+                    yearSelect.value = yearValue;
+                }
+            }
+
+            for (let i = 1; i <= 12; i++) {
+                if (filename.includes(`${i}月`) || filename.includes(`${String(i).padStart(2, '0')}月`)) {
+                    document.getElementById('month').value = `${i}月`;
+                    break;
+                }
+            }
+
+            updateSubject(true);
+            addLog(`已选择文件: ${displayName}`, 'success');
+        }
+
+        async function browseServerFile() {
+            try {
+                const resp = await fetch('/api/browse_file', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({})
+                });
+                const result = await resp.json();
+
+                if (result.status === 'cancelled') {
+                    addLog('已取消选择文件', 'info');
+                    return;
+                }
+
+                if (result.status !== 'ok') {
+                    addLog('浏览文件失败: ' + result.message, 'error');
+                    alert('浏览文件失败: ' + result.message);
+                    return;
+                }
+
+                applySelectedFile(result.file_path, result.file_name);
+            } catch (e) {
+                addLog('浏览文件失败: ' + e.message, 'error');
+                alert('浏览文件失败: ' + e.message);
+            }
+        }
+
+        async function selectFile(input) {
+            if (!input.files.length) {
+                return;
+            }
+
+            const file = input.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const resp = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await resp.json();
+
+                if (result.status !== 'ok') {
+                    addLog('文件上传失败: ' + result.message, 'error');
+                    alert('文件上传失败: ' + result.message);
+                    return;
+                }
+
+                applySelectedFile(result.file_path, file.name);
+            } catch (e) {
+                addLog('文件上传失败: ' + e.message, 'error');
+                alert('文件上传失败: ' + e.message);
+            }
+        }
+
+        async function previewData() {
+            if (!currentFilePath) {
+                alert('请先选择Excel文件！');
+                return;
+            }
+
+            addLog('开始预览数据...', 'info');
+
+            try {
+                const year = document.getElementById('year').value;
+                const month = document.getElementById('month').value;
+                const resp = await fetch('/api/preview', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        file_path: currentFilePath,
+                        subject: document.getElementById('subject').value,
+                        year,
+                        month
+                    })
+                });
+
+                const result = await resp.json();
+                if (result.status === 'ok') {
+                    const stats = result.stats;
+                    let msg = '数据预览成功！\n\n';
+                    for (const [key, value] of Object.entries(stats)) {
+                        msg += `${key}: ${value}\n`;
+                    }
+                    alert(msg);
+                } else {
+                    addLog('预览失败: ' + result.message, 'error');
+                    alert('预览失败: ' + result.message);
+                }
+            } catch (e) {
+                addLog('预览失败: ' + e.message, 'error');
+                alert('预览失败: ' + e.message);
+            }
+        }
+
+        async function sendEmail() {
+            if (!currentFilePath) {
+                alert('请先选择Excel文件！');
+                return;
+            }
+
+            const recipient = document.getElementById('recipient').value;
+            if (!recipient) {
+                alert('请输入收件人邮箱！');
+                return;
+            }
+
+            if (!confirm(`确认发送邮件到 ${recipient}？`)) {
+                return;
+            }
+
+            addLog('开始发送邮件...', 'info');
+
+            try {
+                const year = document.getElementById('year').value;
+                const month = document.getElementById('month').value;
+                const resp = await fetch('/api/send_email', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        file_path: currentFilePath,
+                        subject: document.getElementById('subject').value,
+                        recipient,
+                        year,
+                        month
+                    })
+                });
+
+                const result = await resp.json();
+                if (result.status === 'ok') {
+                    addLog('✅ ' + result.message, 'success');
+                    alert('✅ ' + result.message);
+                } else {
+                    addLog('发送失败: ' + result.message, 'error');
+                    alert('❌ 发送失败: ' + result.message);
+                }
+            } catch (e) {
+                addLog('发送失败: ' + e.message, 'error');
+                alert('❌ 发送失败: ' + e.message);
+            }
+        }
+
+        async function downloadFeishu() {
+            const tableName = document.getElementById('tableName').value;
+            const year = document.getElementById('year').value;
+            const month = document.getElementById('month').value;
+
+            addLog(`开始从【${tableName}】下载 ${year}年${month} 的附件...`, 'info');
+
+            const resultDiv = document.getElementById('downloadResult');
+            resultDiv.style.display = 'none';
+
+            try {
+                const resp = await fetch('/api/feishu/download', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        table_name: tableName,
+                        year,
+                        month
+                    })
+                });
+
+                const result = await resp.json();
+                if (result.status === 'ok') {
+                    const downloaded = result.downloaded || [];
+                    const errors = result.errors || [];
+
+                    let html = `<strong>✅ 下载完成！</strong><br>`;
+                    html += `成功: ${downloaded.length} 个，失败: ${errors.length} 个<br>`;
+                    if (downloaded.length > 0) {
+                        html += '<div class="file-list">';
+                        downloaded.forEach(f => {
+                            html += `<div class="file-item">📄 ${f.name} (${f.size})</div>`;
+                        });
+                        html += '</div>';
+                    }
+
+                    resultDiv.className = 'download-result success';
+                    resultDiv.innerHTML = html;
+                    resultDiv.style.display = 'block';
+                    addLog(`下载完成！成功 ${downloaded.length} 个文件`, 'success');
+                } else {
+                    resultDiv.className = 'download-result error';
+                    resultDiv.innerHTML = `❌ ${result.message}`;
+                    resultDiv.style.display = 'block';
+                    addLog('下载失败: ' + result.message, 'error');
+                }
+            } catch (e) {
+                resultDiv.className = 'download-result error';
+                resultDiv.innerHTML = `❌ ${e.message}`;
+                resultDiv.style.display = 'block';
+                addLog('下载失败: ' + e.message, 'error');
+            }
+        }
+
+        async function openFolder() {
+            try {
+                const resp = await fetch('/api/open_folder');
+                const result = await resp.json();
+                if (result.status === 'ok') {
+                    addLog('已打开下载目录: ' + result.folder, 'success');
+                } else {
+                    alert('打开文件夹失败: ' + result.message);
+                }
+            } catch (e) {
+                alert('打开文件夹失败: ' + e.message);
+            }
+        }
+
+        function appendLogEntry(time, message, level = 'info') {
+            const container = document.getElementById('logContainer');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span class="log-time">[${time}]</span> <span class="log-${level}">${message}</span>`;
+            container.appendChild(entry);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addLog(message, level = 'info') {
+            const time = new Date().toLocaleTimeString('zh-CN', {hour12: false});
+            appendLogEntry(time, message, level);
+        }
+
+        function startLogRefresh() {
+            if (logRefreshInterval) {
+                clearInterval(logRefreshInterval);
+            }
+
+            logRefreshInterval = setInterval(async () => {
+                try {
+                    const resp = await fetch('/api/logs');
+                    const logs = await resp.json();
+                    const container = document.getElementById('logContainer');
+
+                    if (logs.length < renderedLogCount) {
+                        container.innerHTML = '';
+                        renderedLogCount = 0;
+                    }
+
+                    for (let i = renderedLogCount; i < logs.length; i++) {
+                        const log = logs[i];
+                        appendLogEntry(log.time, log.message, log.level);
+                    }
+                    renderedLogCount = logs.length;
+                } catch (e) {
+                    // 静默失败
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

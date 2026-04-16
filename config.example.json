@@ -1,0 +1,14 @@
+{
+  "qq_email": "",
+  "auth_code": "",
+  "recipient": "ma.jinyu@vnet.com",
+  "download_folder": "downloads",
+  "feishu_app_id": "",
+  "feishu_app_secret": "",
+  "feishu_app_token": "",
+  "feishu_verification_token": "",
+  "feishu_encrypt_key": "",
+  "listener_target_chat_ids": [
+    "oc_9961bb057de8bd715447559c5e63c4f2"
+  ]
+}

@@ -1,0 +1,11 @@
+feishu:
+  app_id: ""
+  app_secret: ""
+  verification_token: ""
+  encrypt_key: ""
+
+listener:
+  target_chat_ids:
+    - "oc_9961bb057de8bd715447559c5e63c4f2"
+  print_mode: "summary_raw"
+  log_level: "INFO"
